@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registration Form Assignment</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        form {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            width: 350px;
+        }
+
+        h2 {
+            text-align: center;
+            color: #333;
+        }
+
+        .form-row {
+            margin-bottom: 12px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        input[type="text"], 
+        input[type="password"], 
+        select {
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        .error {
+            color: red;
+            font-size: 11px;
+            margin-top: 3px;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+
+        button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+
+        button:hover:not(:disabled) {
+            background-color: #218838;
+        }
+
+        #summary {
+            margin-top: 20px;
+            background-color: #e9ecef;
+            padding: 15px;
+            border-radius: 5px;
+            display: none;
+            width: 350px;
+        }
+    </style>
+</head>
+<body>
+
+    <div>
+        <form id="myform">
+            <h2>Registration Form</h2>
+
+            <div class="form-row" id="div-fname">
+                <label>First Name</label>
+                <input type="text" id="fname" placeholder="Min 5 characters">
+            </div>
+
+            <div class="form-row">
+                <label>Last Name</label>
+                <input type="text" id="lname">
+            </div>
+
+            <div class="form-row">
+                <label>Surname/Family Name</label>
+                <input type="text" id="surname">
+            </div>
+
+            <div class="form-row" id="div-email">
+                <label>Email</label>
+                <input type="text" id="email" placeholder="example@mail.com">
+            </div>
+
+            <div class="form-row" id="div-pass">
+                <label>Password</label>
+                <input type="password" id="pass" placeholder="8 chars + 1 Uppercase">
+            </div>
+
+            <div class="form-row" id="div-cpass">
+                <label>Confirm Password</label>
+                <input type="password" id="cpass">
+            </div>
+
+            <div class="form-row" id="div-gender">
+                <label>Gender</label>
+                <div>
+                    <input type="radio" name="gender" value="Male"> Male
+                    <input type="radio" name="gender" value="Female"> Female
+                </div>
+            </div>
+
+            <div class="form-row" id="div-country">
+                <label>Country</label>
+                <select id="country">
+                    <option value="default">Select Country</option>
+                    <option value="Pakistan">Pakistan</option>
+                    <option value="USA">USA</option>
+                    <option value="UK">UK</option>
+                    <option value="Canada">Canada</option>
+                </select>
+            </div>
+
+            <div class="form-row" id="div-terms">
+                <label style="font-weight: normal;">
+                    <input type="checkbox" id="terms"> I agree to Terms and Conditions
+                </label>
+            </div>
+
+            <button type="submit" id="btnSubmit" disabled>Submit</button>
+        </form>
+
+        <div id="summary"></div>
+    </div>
+
+    <script>
+        // Section A
+        const fname = document.getElementById('fname');
+        const email = document.getElementById('email');
+        const pass = document.getElementById('pass');
+        const cpass = document.getElementById('cpass');
+        const country = document.getElementById('country');
+        const terms = document.getElementById('terms');
+        const genders = document.getElementsByName('gender');
+        const btnSubmit = document.getElementById('btnSubmit');
+        const form = document.getElementById('myform');
+        const summaryBox = document.getElementById('summary');
+
+        // Section B
+        function showMsg(elementId, msg, isValid) {
+            const parent = document.getElementById(elementId);
+            let err = parent.querySelector('.error');
+
+            if (!isValid) {
+                // Using createElement, classList, appendChild, textContent
+                if (!err) {
+                    err = document.createElement('p');
+                    err.classList.add('error');
+                    parent.appendChild(err);
+                }
+                err.textContent = msg;
+            } else {
+                if (err) {
+                    err.remove();
+                }
+            }
+            return isValid;
+        }
+
+        // Section C
+        function checkValidation() {
+            let valid = true;
+
+            // First Name Check
+            if (!showMsg('div-fname', 'First Name must be at least 5 chars', fname.value.length >= 5)) {
+                valid = false;
+            }
+
+            // Email Check
+            if (!showMsg('div-email', 'Email must contain @', email.value.includes('@'))) {
+                valid = false;
+            }
+
+            // Password Check
+            let hasUp = /[A-Z]/.test(pass.value);
+            let pLen = pass.value.length >= 8;
+            if (!showMsg('div-pass', 'Must be 8 chars and contain 1 Uppercase', pLen && hasUp)) {
+                valid = false;
+            }
+
+            // Confirm Password Check
+            let match = pass.value === cpass.value && cpass.value !== '';
+            if (!showMsg('div-cpass', 'Passwords do not match', match)) {
+                valid = false;
+            }
+
+            // Gender Check
+            let gSelected = false;
+            for(let i=0; i<genders.length; i++) {
+                if(genders[i].checked) gSelected = true;
+            }
+            if (!showMsg('div-gender', 'Please select a gender', gSelected)) {
+                valid = false;
+            }
+
+            // Country Check
+            if (!showMsg('div-country', 'Please select a Country', country.value !== 'default')) {
+                valid = false;
+            }
+
+            // Terms Check
+            if (!showMsg('div-terms', 'You must agree to terms', terms.checked)) {
+                valid = false;
+            }
+
+            // Enable/Disable Button
+            if (valid) {
+                btnSubmit.disabled = false;
+            } else {
+                btnSubmit.disabled = true;
+            }
+        }
+
+        // Live validation listeners
+        form.addEventListener('input', checkValidation);
+        form.addEventListener('change', checkValidation);
+
+        // Submit Event
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            summaryBox.innerHTML = ''; 
+            summaryBox.style.display = 'block';
+
+            let h3 = document.createElement('h3');
+            h3.textContent = 'Submission Summary';
+            summaryBox.appendChild(h3);
+
+            let n = document.createElement('p');
+            n.textContent = 'Name: ' + fname.value + ' ' + document.getElementById('lname').value;
+            summaryBox.appendChild(n);
+
+            let em = document.createElement('p');
+            em.textContent = 'Email: ' + email.value;
+            summaryBox.appendChild(em);
+
+            let cn = document.createElement('p');
+            cn.textContent = 'Country: ' + country.value;
+            summaryBox.appendChild(cn);
+
+            let gn = document.createElement('p');
+            let gVal = '';
+            for(let i=0; i<genders.length; i++) {
+                if(genders[i].checked) gVal = genders[i].value;
+            }
+            gn.textContent = 'Gender: ' + gVal;
+            summaryBox.appendChild(gn);
+        });
+
+    </script>
+</body>
+</html>
